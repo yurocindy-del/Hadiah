@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hadiah Uang Tunai</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+}
+.marquee-container{
+  background:#0b4fa3;
+  padding:14px 0;
+  overflow:hidden;
+}
+.marquee-text{
+  display:inline-block;
+  white-space:nowrap;
+  font-size:20px;
+  font-weight:bold;
+  animation:marquee 12s linear infinite;
+  padding-left:100%;
+}
+@keyframes marquee{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+.container{
+  max-width:420px;
+  margin:40px auto;
+  background:rgba(0,0,0,.6);
+  border-radius:16px;
+  padding:20px;
+}
+label{font-size:14px;margin-top:10px;display:block}
+input{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border-radius:8px;
+  border:none;
+}
+button{
+  width:100%;
+  margin-top:20px;
+  padding:12px;
+  background:linear-gradient(135deg,#0b4fa3,#1f7fd8);
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  color:#fff;
+}
+.hidden{display:none}
+
+.card{
+  background:linear-gradient(135deg,#0b4fa3,#1f7fd8);
+  border-radius:22px;
+  padding:22px;
+}
+.verified{
+  font-size:12px;
+  background:rgba(255,255,255,.2);
+  padding:2px 6px;
+  border-radius:6px;
+}
+.saldo{
+  font-size:30px;
+  font-weight:bold;
+  margin:14px 0;
+}
+.card-info{
+  font-size:13px;
+  opacity:.9;
+}
+
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.popup-content{
+  background:#fff;
+  color:#000;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+
+/* LOADING */
+.loading{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.8);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:999;
+}
+.spinner{
+  width:50px;
+  height:50px;
+  border:5px solid rgba(255,255,255,.3);
+  border-top:5px solid #1f7fd8;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+.loading-text{
+  margin-top:14px;
+  font-size:14px;
+  opacity:.9;
+}
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  background:#0b4fa3;
+  padding:8px;
+  gap:8px;
+  z-index:99;
+}
+.bottom-nav button{
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#1f7fd8;
+  color:#fff;
+  font-weight:bold;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button onclick="openTarik()">💸 Tarik Saldo</button>
+  <button onclick="openInfo()">ℹ️ Info</button>
+  <button onclick="openWA()">💬 ADM WA</button>
+</div>
+
+<!-- POPUP TARIK -->
+<div class="popup" id="tarikPopup">
+  <div class="popup-content">
+    <h3>💸 Tarik Saldo</h3>
+    <p>Saldo akan diproses oleh admin silahkan hub ADM (wa) 0851-2238-6751</p>
+    <button onclick="closeTarik()">OK</button>
+  </div>
+</div>
+
+<!-- POPUP INFO -->
+<div class="popup" id="infoPopup">
+  <div class="popup-content">
+    <h3>ℹ️ Informasi</h3>
+    <p>
+      Program hadiah TikTok <br>
+      Proses pencairan melalui admin <br>
+      Estimasi 1x24 jam Info lebih lanjut Silahkan Hub Wa 0851-2238-6751
+    </p>
+    <button onclick="closeInfo()">OK</button>
+  </div>
+</div>
+
+<div class="marquee-container">
+  <div class="marquee-text">🎉 HADIAH BERHASIL DI CLAIM 🎉</div>
+</div>
+
+<!-- FORM -->
+<div class="container" id="formPage">
+  <h2>HADIAH UANG TUNAI</h2>
+
+  <label>Nama Sesuai KTP</label>
+  <input id="inputNama" placeholder="Nama lengkap">
+
+  <label>Nama Akun TikTok</label>
+  <input id="inputTiktok" placeholder="@username">
+
+  <label>No Telepon</label>
+  <input id="inputHp" placeholder="08xxxxxxxxxx">
+
+  <button onclick="klaim()">Klaim Sekarang</button>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h3>🎉 Selamat Claim Hadiah Anda Telah Berhasil</h3>
+    <p>Semoga Bermanfaat Buat Anda & Keluarga</p>
+    <button onclick="masukHome()">OK</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Memproses klaim hadiah...</div>
+</div>
+
+<!-- HOME -->
+<div class="container hidden" id="homePage">
+  <div class="card">
+    <div>ACCOUNT <span class="verified">✔</span></div>
+    <div class="saldo" id="saldo">Rp 0</div>
+
+    <div class="card-info">
+      <div id="homeNama"></div>
+      <div id="homeHp"></div>
+      <div id="homeTiktok"></div>
+    </div>
+  </div>
+
+  <button onclick="resetData()">Reset Data</button>
+</div>
+
+<script>
+const tarikPopup=document.getElementById("tarikPopup");
+const infoPopup=document.getElementById("infoPopup");
+
+function openTarik(){
+  tarikPopup.style.display="flex";
+}
+function closeTarik(){
+  tarikPopup.style.display="none";
+}
+
+function openInfo(){
+  infoPopup.style.display="flex";
+}
+function closeInfo(){
+  infoPopup.style.display="none";
+}
+
+function openWA(){
+  window.open("https://wa.me/6285122386751","_blank");
+}
+
+const formPage=document.getElementById("formPage");
+const homePage=document.getElementById("homePage");
+const popup=document.getElementById("popup");
+
+const loading=document.getElementById("loading");
+
+function klaim(){
+  const nama=inputNama.value.trim();
+  const tiktok=inputTiktok.value.trim();
+  const hp=inputHp.value.trim();
+
+  if(!nama||!tiktok||!hp){
+    alert("Semua wajib diisi");
+    return;
+  }
+
+  loading.style.display="flex";
+
+  setTimeout(()=>{
+    localStorage.setItem("sudahKlaim","true");
+    localStorage.setItem("nama",nama);
+    localStorage.setItem("tiktok",tiktok);
+    localStorage.setItem("hp",hp);
+    localStorage.setItem("saldo",50000000);
+
+    loading.style.display="none";
+    popup.style.display="flex";
+  },2000); // ⏳ durasi loading (2 detik)
+}
+
+function masukHome(){
+  popup.style.display="none";
+  tampilHome();
+  startFireworks();
+}
+
+function tampilHome(){
+  formPage.style.display="none";
+  homePage.style.display="block";
+
+  homeNama.innerText=localStorage.getItem("nama");
+  homeHp.innerText=localStorage.getItem("hp");
+  homeTiktok.innerText=localStorage.getItem("tiktok");
+  saldo.innerText="Rp "+Number(localStorage.getItem("saldo")).toLocaleString("id-ID");
+}
+
+window.onload=function(){
+  if(localStorage.getItem("sudahKlaim")==="true"){
+    tampilHome();
+  }
+};
+
+function resetData(){
+  localStorage.clear();
+  location.reload();
+}
+
+/* FIREWORK */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+function startFireworks(){
+  let p=[];
+  for(let i=0;i<120;i++){
+    p.push({
+      x:canvas.width/2,
+      y:canvas.height/2,
+      vx:(Math.random()-.5)*8,
+      vy:(Math.random()-.5)*8,
+      life:60
+    });
+  }
+  function anim(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    p.forEach(o=>{
+      ctx.fillStyle="gold";
+      ctx.fillRect(o.x,o.y,3,3);
+      o.x+=o.vx;
+      o.y+=o.vy;
+      o.life--;
+    });
+    p=p.filter(o=>o.life>0);
+    if(p.length)requestAnimationFrame(anim);
+  }
+  anim();
+}
+</script>
+
+</body>
+</html>
